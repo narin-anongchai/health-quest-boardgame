@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2563eb" />
+  <title>Health Quest: What's the Matter? — บอร์ดเกมภาษาอังกฤษ ม.3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700;800&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <!-- Full-screen Right/Wrong Visual FX Layer -->
+  <div id="fx-flash" class="fx-flash"></div>
+  <div id="fx-burst" class="fx-burst"></div>
+
+  <!-- Floating Reactions Layer -->
+  <div id="reaction-layer" class="reaction-layer"></div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- ==================== VIEW 1: HOME / CREATE & JOIN ==================== -->
+  <section id="view-home" class="view active">
+    <div class="home-wrapper">
+      <header class="hero-header">
+        <div class="hero-badge">🎓 English Grade 9 (ม.3) • Real-time Board Game</div>
+        <h1 class="hero-title">🏥 Health Quest: <span>What's the Matter?</span></h1>
+        <p class="hero-subtitle">
+          บอร์ดเกมเดินหมากภาษาอังกฤษแบบเรียลไทม์ • สูงสุด 6 คน • จับเวลา 30 นาที • คะแนน <strong>+ / -</strong>
+        </p>
+        <div class="hero-actions">
+          <button id="btn-open-guide" class="btn btn-outline btn-sm">📖 คำศัพท์ &amp; โครงสร้าง ม.3</button>
+          <button id="btn-open-rules" class="btn btn-outline btn-sm">🎲 กติกาเกม</button>
+        </div>
+      </header>
+
+      <!-- Reconnect banner if previous session exists -->
+      <div id="reconnect-banner" class="reconnect-banner hidden">
+        <span>🔄 พบห้องเดิมของคุณ (<strong id="reconnect-code"></strong>)</span>
+        <div class="reconnect-actions">
+          <button id="btn-reconnect" class="btn btn-primary btn-sm">กลับเข้าห้องเดิม</button>
+          <button id="btn-clear-session" class="btn btn-ghost btn-sm">ยกเลิก</button>
+        </div>
+      </div>
+
+      <!-- Mobile-only tab switcher (defaults to Join Room for students!) -->
+      <div class="home-mobile-tabs" role="tablist">
+        <button id="tab-home-join" type="button" class="tab-btn active" data-home-tab="join">🎯 เข้าร่วมห้อง (นักเรียน)</button>
+        <button id="tab-home-create" type="button" class="tab-btn" data-home-tab="create">👑 เปิดห้องใหม่ (ครู)</button>
+      </div>
+
+      <div id="home-grid" class="home-grid show-join">
+        <!-- Create Room Card -->
+        <div class="card card-create">
+          <div class="card-head">
+            <span class="card-icon">👑</span>
+            <div>
+              <h2>เปิดห้องใหม่ (Create Room)</h2>
+              <p>สำหรับครูหรือหัวหน้าห้อง สร้างรหัสเชิญเพื่อนเข้าเล่น</p>
+            </div>
+          </div>
+
+          <form id="form-create" class="form-stack">
+            <div class="form-group">
+              <label for="create-name">ชื่อผู้สร้างห้อง</label>
+              <input id="create-name" type="text" maxlength="20" placeholder="เช่น ครูเมย์ หรือ ต้นข้าว" required />
+            </div>
+
+            <div class="form-group">
+              <label>เลือกตัวละคร (Avatar)</label>
+              <div id="create-avatars" class="avatar-picker"></div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="create-duration">เวลาแข่งขัน</label>
+                <select id="create-duration">
+                  <option value="30" selected>30 นาที (มาตรฐาน)</option>
+                  <option value="20">20 นาที</option>
+                  <option value="15">15 นาที</option>
+                  <option value="10">10 นาที (รอบเร็ว)</option>
+                  <option value="5">5 นาที (ทดลองเล่น)</option>
+                </select>
+              </div>
+              <div class="form-group checkbox-wrap">
+                <label class="checkbox-label">
+                  <input id="create-spectator" type="checkbox" />
+                  <span>โหมดครูผู้ชม (เปิดให้ผู้เล่นเข้าครบ 6 คน)</span>
+                </label>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg btn-block">🚀 สร้างห้องเกม</button>
+          </form>
+        </div>
+
+        <!-- Join Room Card -->
+        <div class="card card-join">
+          <div class="card-head">
+            <span class="card-icon">🎮</span>
+            <div>
+              <h2>เข้าร่วมห้อง (Join Room)</h2>
+              <p>กรอกรหัสห้อง 4 ตัวจากเพื่อนหรือหน้าจอครู (ไม่เกิน 6 คน)</p>
+            </div>
+          </div>
+
+          <form id="form-join" class="form-stack">
+            <div class="form-group">
+              <label for="join-code">รหัสห้อง (Room Code)</label>
+              <input id="join-code" type="text" maxlength="6" class="code-input" placeholder="เช่น H7K2" autocomplete="off" required />
+            </div>
+
+            <div class="form-group">
+              <label for="join-name">ชื่อผู้เล่นของคุณ</label>
+              <input id="join-name" type="text" maxlength="20" placeholder="เช่น แพรวา, ภูมิ, นัท" required />
+            </div>
+
+            <div class="form-group">
+              <label>เลือกตัวละคร (Avatar)</label>
+              <div id="join-avatars" class="avatar-picker"></div>
+            </div>
+
+            <button type="submit" class="btn btn-accent btn-lg btn-block">🎯 เข้าร่วมห้องเกม</button>
+          </form>
+        </div>
+      </div>
+
+      <footer class="home-footer">
+        <div id="lan-tip" class="lan-tip">🌐 พร้อมเชื่อมต่อแบบ Real-time ผ่าน WebSocket</div>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 2: WAITING LOBBY ==================== -->
+  <section id="view-lobby" class="view">
+    <div class="lobby-wrapper">
+      <div class="lobby-top">
+        <div>
+          <span class="pill pill-info">ห้องรอผู้เล่น • Lobby</span>
+          <h1>เตรียมพร้อมเข้าสู่ Health Quest!</h1>
+        </div>
+        <button id="btn-leave-lobby" class="btn btn-ghost btn-sm">← ออก</button>
+      </div>
+
+      <div class="lobby-grid">
+        <div class="card lobby-code-card">
+          <div class="code-label">รหัสเข้าร่วมห้อง (Room Code)</div>
+          <div id="lobby-room-code" class="big-room-code">----</div>
+          <div class="invite-actions">
+            <button id="btn-copy-link" class="btn btn-primary btn-sm">📋 คัดลอกลิงก์</button>
+            <button id="btn-copy-code" class="btn btn-outline btn-sm">📌 คัดลอกรหัส</button>
+          </div>
+          <div id="lobby-lan-url" class="lan-url-box"></div>
+
+          <div id="host-lobby-controls" class="host-controls hidden">
+            <div class="form-group">
+              <label for="lobby-duration">ปรับเวลาแข่งขัน (นาที)</label>
+              <select id="lobby-duration">
+                <option value="30">30 นาที (มาตรฐาน + Fever 5 นาทีท้าย)</option>
+                <option value="20">20 นาที</option>
+                <option value="15">15 นาที</option>
+                <option value="10">10 นาที (รอบเร็ว)</option>
+                <option value="5">5 นาที (ทดลองเล่น)</option>
+              </select>
+            </div>
+            <button id="btn-start-game" class="btn btn-success btn-lg btn-block">🎲 เริ่มเกมเลย!</button>
+          </div>
+
+          <div id="guest-lobby-wait" class="guest-wait hidden">
+            <div class="pulse-dot"></div>
+            <span>รอเจ้าของห้องกดเริ่มเกม...</span>
+          </div>
+        </div>
+
+        <div class="card lobby-players-card">
+          <div class="section-row">
+            <h2>ผู้เล่นในห้อง (<span id="lobby-player-count">0</span>/6)</h2>
+            <span id="lobby-spectator-badge" class="pill pill-purple hidden">👁️ ผู้ชม: 0</span>
+          </div>
+          <div id="lobby-player-list" class="lobby-player-list"></div>
+
+          <div id="lobby-my-avatar-wrap" class="lobby-avatar-change">
+            <label>เปลี่ยนตัวละครของคุณ:</label>
+            <div id="lobby-avatars" class="avatar-picker compact"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card lobby-preview-rules desktop-only-card">
+        <h3>✨ ไฮไลต์กลไกเกมสนุกๆ ในห้องนี้</h3>
+        <div class="mini-rule-grid">
+          <div class="mini-rule"><strong>🩺 คำศัพท์ &amp; ✍️ โครงสร้าง</strong><span>ตอบถูกได้ +20/+30 ผิดโดน -10/-15</span></div>
+          <div class="mini-rule"><strong>💊 Pharmacy Card</strong><span>การ์ดสุ่มพลิกเกม แพร่หวัด ขโมยคะแนน สลับที่ โล่ป้องกัน</span></div>
+          <div class="mini-rule"><strong>🚨 Emergency Duel</strong><span>ดวลตอบไวพร้อมกันทั้งห้อง ใครเร็วสุดรับ +30!</span></div>
+          <div class="mini-rule"><strong>🔥 Fever Time 5 นาทีท้าย</strong><span>คะแนน + และ - คูณ 2 เท่าทุกช่อง!</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 3: LIVE BOARD GAME ARENA ==================== -->
+  <section id="view-game" class="view">
+    <!-- Top HUD -->
+    <header class="game-hud">
+      <div class="hud-left">
+        <span class="hud-brand desktop-only">🏥 Health Quest</span>
+        <span id="hud-room-code" class="pill pill-dark">ROOM</span>
+        <span id="hud-round" class="pill pill-info desktop-only">รอบที่ 1</span>
+      </div>
+
+      <div id="hud-timer-box" class="hud-timer">
+        <span id="hud-fever-tag" class="fever-tag hidden">🔥 x2</span>
+        <span id="hud-clock" class="clock-digits">30:00</span>
+        <span id="hud-paused-tag" class="paused-tag hidden">⏸️</span>
+      </div>
+
+      <div class="hud-right">
+        <button id="btn-toggle-sfx" class="icon-btn" title="เปิด/ปิดเสียงเอฟเฟกต์">🔊</button>
+        <button id="btn-toggle-tts" class="icon-btn desktop-only" title="เปิด/ปิดเสียงอ่านภาษาอังกฤษอัตโนมัติ">🗣️</button>
+        <button id="btn-game-guide" class="icon-btn desktop-only" title="ดูคลังคำศัพท์ ม.3">📖</button>
+        <button id="btn-pause-game" class="btn btn-outline btn-xs desktop-only hidden">⏸️ พัก</button>
+        <button id="btn-end-game" class="btn btn-danger btn-xs desktop-only hidden">🏁 จบเกม</button>
+        <button id="btn-mobile-options" class="icon-btn mobile-only" title="ตัวเลือกและตั้งค่า">⚙️</button>
+      </div>
+    </header>
+
+    <!-- Main Play Layout -->
+    <div class="arena-layout">
+      <!-- Board Stage -->
+      <div class="board-container">
+        <div id="game-board" class="board-grid">
+          <!-- 24 Tiles injected dynamically around 7x7 perimeter -->
+          <!-- Center 5x5 Control Hub -->
+          <div class="board-center">
+            <div id="turn-banner" class="turn-banner">
+              <div class="turn-player-row">
+                <span id="turn-avatar" class="turn-avatar">🧑‍⚕️</span>
+                <div>
+                  <div class="turn-label">ตาของ</div>
+                  <div id="turn-name" class="turn-name">กำลังโหลด...</div>
+                </div>
+              </div>
+              <div class="phase-timer-wrap">
+                <span id="phase-timer-text" class="phase-timer-text">25s</span>
+              </div>
+            </div>
+
+            <div id="turn-status-badges" class="buff-row"></div>
+
+            <!-- Dice & Roll Stage -->
+            <div class="dice-stage">
+              <div id="dice-box" class="dice-box" aria-live="polite">
+                <span id="dice-face" class="dice-face">🎲</span>
+              </div>
+              <button id="btn-roll-dice" class="btn btn-primary btn-roll desktop-only" disabled>
+                🎲 ทอยลูกเต๋า!
+              </button>
+              <div id="turn-hint" class="turn-hint">รอตาเดินของคุณ...</div>
+            </div>
+
+            <!-- Quick Reactions (Desktop inline) -->
+            <div class="reaction-bar desktop-only">
+              <span>ส่งกำลังใจ:</span>
+              <button class="react-btn" data-emoji="👏">👏</button>
+              <button class="react-btn" data-emoji="🔥">🔥</button>
+              <button class="react-btn" data-emoji="😂">😂</button>
+              <button class="react-btn" data-emoji="😮">😮</button>
+              <button class="react-btn" data-emoji="💊">💊</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile-only Thumb-Friendly Action Strip right under the board -->
+        <div class="mobile-action-card mobile-only">
+          <div class="mobile-action-top">
+            <div id="mobile-my-summary" class="mobile-my-summary">คะแนนคุณ: 0</div>
+            <button id="btn-mobile-react-toggle" type="button" class="btn btn-ghost btn-xs">😊 อิโมจิ</button>
+          </div>
+          <div id="mobile-react-tray" class="mobile-react-tray hidden">
+            <button class="react-btn" data-emoji="👏">👏</button>
+            <button class="react-btn" data-emoji="🔥">🔥</button>
+            <button class="react-btn" data-emoji="😂">😂</button>
+            <button class="react-btn" data-emoji="😮">😮</button>
+            <button class="react-btn" data-emoji="💊">💊</button>
+          </div>
+          <button id="btn-roll-dice-mobile" class="btn btn-primary btn-lg btn-block btn-roll-mobile" disabled>
+            🎲 ทอยลูกเต๋า!
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Drawer Backdrop -->
+      <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+
+      <!-- Right Sidebar (Desktop inline / Mobile slide-up drawers!) -->
+      <aside class="sidebar">
+        <div id="drawer-leaderboard" class="card sidebar-card mobile-drawer">
+          <div class="sidebar-title">
+            <span>🏆 อันดับคะแนน (+ / -)</span>
+            <div class="drawer-title-right">
+              <span id="my-score-pill" class="pill pill-success hidden">คุณ: 0</span>
+              <button type="button" class="btn btn-ghost btn-xs mobile-only" data-close-drawer>✕</button>
+            </div>
+          </div>
+          <div id="leaderboard-list" class="leaderboard-list"></div>
+        </div>
+
+        <div id="drawer-log" class="card sidebar-card log-card mobile-drawer">
+          <div class="sidebar-title">
+            <span>📜 บันทึกเหตุการณ์สด</span>
+            <button type="button" class="btn btn-ghost btn-xs mobile-only" data-close-drawer>✕</button>
+          </div>
+          <div id="activity-log" class="activity-log"></div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Mobile Fixed Bottom Navigation Bar (Option Buttons instead of scrolling!) -->
+    <nav class="mobile-bottom-nav mobile-only" aria-label="เมนูตัวเลือกเกม">
+      <button id="nav-btn-rank" type="button" class="mnav-btn">
+        <span class="mnav-ico">🏆</span>
+        <span id="nav-rank-label" class="mnav-lbl">อันดับ</span>
+      </button>
+      <button id="nav-btn-log" type="button" class="mnav-btn">
+        <span class="mnav-ico">📜</span>
+        <span class="mnav-lbl">เหตุการณ์</span>
+      </button>
+      <button id="nav-btn-guide" type="button" class="mnav-btn">
+        <span class="mnav-ico">📖</span>
+        <span class="mnav-lbl">คลังศัพท์</span>
+      </button>
+      <button id="nav-btn-options" type="button" class="mnav-btn">
+        <span class="mnav-ico">⚙️</span>
+        <span class="mnav-lbl">ตัวเลือก</span>
+      </button>
+    </nav>
+  </section>
+
+  <!-- ==================== VIEW 4: SUMMARY / PODIUM ==================== -->
+  <section id="view-summary" class="view">
+    <div class="summary-wrapper">
+      <div class="summary-header">
+        <div class="hero-badge">🏁 หมดเวลาแข่งขัน • Game Summary</div>
+        <h1>🏆 สรุปผลคะแนน Health Quest</h1>
+        <div id="summary-host-actions" class="summary-actions">
+          <button id="btn-play-again" class="btn btn-primary btn-lg hidden">🔄 เล่นรอบใหม่</button>
+          <button id="btn-summary-home" class="btn btn-outline btn-lg">🏠 กลับหน้าหลัก</button>
+        </div>
+      </div>
+
+      <div id="summary-podium" class="podium-grid"></div>
+      <div id="summary-awards" class="awards-row"></div>
+
+      <div class="summary-two-col">
+        <div class="card">
+          <h2>📊 ตารางคะแนนทั้งหมด</h2>
+          <div id="summary-table" class="summary-table"></div>
+        </div>
+
+        <div class="card">
+          <h2>📚 ทบทวนข้อที่ผิดบ่อยในรอบนี้</h2>
+          <p class="muted-note">ใช้สรุปบทเรียนภาษาอังกฤษ ม.3 ร่วมกับเพื่อนในห้องได้เลย</p>
+          <div id="summary-mistakes" class="mistakes-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== INTERACTIVE GAMEPLAY MODALS ==================== -->
+
+  <!-- Question / Duel Modal -->
+  <div id="modal-question" class="modal-overlay hidden">
+    <div class="modal-card modal-question-card">
+      <div class="modal-top-bar">
+        <span id="q-badge" class="pill pill-info">🩺 Symptom Check</span>
+        <span id="q-stakes" class="pill pill-warning">+20 / -10</span>
+        <span id="q-timer" class="modal-timer">30s</span>
+      </div>
+      <div class="progress-track"><div id="q-progress" class="progress-fill"></div></div>
+
+      <div id="q-owner-banner" class="q-owner-banner"></div>
+
+      <div class="q-body">
+        <div id="q-emoji" class="q-emoji">🤕</div>
+        <h2 id="q-prompt" class="q-prompt">Question prompt</h2>
+        <button id="btn-q-speak" class="btn btn-ghost btn-xs speak-btn">🔊 ฟังเสียงภาษาอังกฤษ</button>
+      </div>
+
+      <!-- MCQ Container -->
+      <div id="q-mcq-area" class="mcq-grid hidden"></div>
+
+      <!-- Scramble Sentence Builder Container -->
+      <div id="q-scramble-area" class="scramble-area hidden">
+        <div class="scramble-label">แตะคำด้านล่างตามลำดับเพื่อเรียงประโยค:</div>
+        <div id="scramble-answer-box" class="scramble-slots"></div>
+        <div id="scramble-word-bank" class="scramble-bank"></div>
+        <div class="scramble-actions">
+          <button id="btn-scramble-clear" class="btn btn-ghost btn-sm" type="button">↩️ ล้างคำ</button>
+          <button id="btn-scramble-submit" class="btn btn-primary btn-sm" type="button">✅ ส่งคำตอบ</button>
+        </div>
+      </div>
+
+      <div id="q-duel-status" class="duel-status hidden"></div>
+    </div>
+  </div>
+
+  <!-- Quarantine Choice Modal -->
+  <div id="modal-quarantine" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-top-bar">
+        <span class="pill pill-danger">🏥 Quarantine ห้องพักฟื้น</span>
+        <span id="quarantine-timer" class="modal-timer">20s</span>
+      </div>
+      <h2 id="quarantine-title">เลือกวิธีออกจากห้องพักฟื้น</h2>
+      <p id="quarantine-desc" class="muted-note"></p>
+      <div id="quarantine-actions" class="choice-stack">
+        <button class="btn btn-success btn-lg" data-qchoice="rescue">🩺 ตอบคำถามกู้ชีพ (ถูก: +15 &amp; ทอยเลย! / ผิด: -15)</button>
+        <button class="btn btn-warning btn-lg" data-qchoice="pay">💊 จ่ายค่ารักษา -15 คะแนน (ออกและทอยเลย)</button>
+        <button class="btn btn-outline btn-lg" data-qchoice="skip">😴 พักฟื้น 1 ตา (ไม่เสียคะแนน รอเดินรอบหน้า)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pharmacy Target Modal -->
+  <div id="modal-target" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-top-bar">
+        <span class="pill pill-purple">💊 Pharmacy Card!</span>
+        <span id="target-timer" class="modal-timer">20s</span>
+      </div>
+      <h2 id="target-card-title">ชื่อการ์ด</h2>
+      <p id="target-card-desc" class="muted-note"></p>
+      <div id="target-player-list" class="target-grid"></div>
+    </div>
+  </div>
+
+  <!-- Feedback Modal -->
+  <div id="modal-feedback" class="modal-overlay hidden">
+    <div id="feedback-card" class="modal-card feedback-card">
+      <div class="modal-top-bar">
+        <span id="fb-badge" class="pill pill-success">ผลลัพธ์</span>
+        <span id="fb-timer" class="modal-timer">4s</span>
+      </div>
+      <div id="fb-big-icon" class="fb-big-icon">✅</div>
+      <h2 id="fb-title" class="fb-title">ถูกต้อง!</h2>
+      <p id="fb-subtitle" class="fb-subtitle"></p>
+      <div id="fb-explanation" class="fb-explanation hidden"></div>
+      <div class="fb-actions">
+        <button id="btn-fb-speak" class="btn btn-outline btn-sm hidden">🔊 ฟังเสียง</button>
+        <button id="btn-fb-continue" class="btn btn-primary btn-sm hidden">ไปต่อเลย →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile / Quick Options Modal -->
+  <div id="modal-options" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-top-bar">
+        <span class="pill pill-dark">⚙️ ตัวเลือกและตั้งค่าเกม</span>
+        <button id="btn-close-options" class="btn btn-ghost btn-xs">✕ ปิด</button>
+      </div>
+      <div class="options-stack">
+        <button id="opt-toggle-sfx" class="btn btn-outline btn-block" type="button">🔊 เสียงเอฟเฟกต์: เปิด</button>
+        <button id="opt-toggle-tts" class="btn btn-outline btn-block" type="button">🗣️ เสียงอ่านภาษาอังกฤษ: เปิด</button>
+        <button id="opt-open-rules" class="btn btn-outline btn-block" type="button">🎲 ดูกติกาและคะแนนแต่ละช่อง</button>
+        <button id="opt-open-guide" class="btn btn-outline btn-block" type="button">📖 เปิดคลังคำศัพท์ ม.3</button>
+        <hr id="opt-host-divider" class="opt-divider hidden" />
+        <button id="opt-host-pause" class="btn btn-warning btn-block hidden" type="button">⏸️ พักเกมชั่วคราว</button>
+        <button id="opt-host-end" class="btn btn-danger btn-block hidden" type="button">🏁 จบเกมและสรุปผล</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Study Guide / Vocab Reference Modal -->
+  <div id="modal-guide" class="modal-overlay hidden">
+    <div class="modal-card modal-wide">
+      <div class="modal-top-bar">
+        <span class="pill pill-info">📖 คลังความรู้ภาษาอังกฤษ ม.3 — Health &amp; Symptoms</span>
+        <button id="btn-close-guide" class="btn btn-ghost btn-xs">✕ ปิด</button>
+      </div>
+      <div class="guide-scroll">
+        <h3>1. คำศัพท์อาการเจ็บป่วย (12 คำ) — แตะเพื่อฟังเสียงอ่าน</h3>
+        <div id="guide-vocab-grid" class="guide-vocab-grid"></div>
+
+        <h3>2. โครงสร้างประโยคและสำนวนภาษา</h3>
+        <div class="guide-grammar-cards">
+          <div class="g-box">
+            <strong>💬 การถามอาการเจ็บป่วย (Asking about health)</strong>
+            <ul>
+              <li>What's the matter (with you)? — คุณเป็นอะไรไป?</li>
+              <li>What's wrong (with you)? — เกิดอะไรขึ้นกับคุณ?</li>
+              <li>Are you okay? — คุณโอเคไหม?</li>
+            </ul>
+          </div>
+          <div class="g-box">
+            <strong>🩺 การบอกอาการด้วย have / has + a(n) + [คำนาม]</strong>
+            <ul>
+              <li><code>I / You / We / They + have + a + [symptom].</code><br />เช่น <em>I have a headache.</em></li>
+              <li><code>He / She / It + has + a + [symptom].</code><br />เช่น <em>She has a fever.</em> / <em>He has <strong>an</strong> earache.</em></li>
+            </ul>
+          </div>
+          <div class="g-box">
+            <strong>😵‍💫 การบอกอาการด้วย feel / feels + [คำคุณศัพท์]</strong>
+            <ul>
+              <li><code>I / You / We / They + feel + [adjective].</code><br />เช่น <em>I feel dizzy.</em></li>
+              <li><code>He / She / It + feels + [adjective].</code><br />เช่น <em>He feels sick.</em></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rules Modal -->
+  <div id="modal-rules" class="modal-overlay hidden">
+    <div class="modal-card modal-wide">
+      <div class="modal-top-bar">
+        <span class="pill pill-warning">🎲 กติกาการเล่น Health Quest</span>
+        <button id="btn-close-rules" class="btn btn-ghost btn-xs">✕ ปิด</button>
+      </div>
+      <div class="guide-scroll">
+        <ul class="rules-list">
+          <li><strong>ผู้เล่น:</strong> ห้องละไม่เกิน 6 คน แข่งขันแบบ Real-time จับเวลา <strong>30 นาที</strong> (ปรับได้)</li>
+          <li><strong>การเดินหมาก:</strong> ผลัดกันทอยลูกเต๋าเดินวนรอบกระดาน 24 ช่อง ผ่านจุดเริ่มต้น ⭐ <strong>Health Checkup</strong> รับโบนัส <strong>+30 คะแนน</strong></li>
+          <li><strong>ช่องคำถาม:</strong> 🩺 Symptom Check (+20/-10), 💬 Doctor's Chat (+25/-10), ✍️ Grammar Clinic (+30/-15), 🦠 Virus Trap (+15/-20 และถอยหลัง 2 ช่อง), 🚑 Final Checkup (+40/-20)</li>
+          <li><strong>ช่องการ์ดพิเศษ 💊 Pharmacy Card:</strong> สุ่มรับบัฟ x2 คะแนน, โล่ป้องกัน 🛡️, แพร่หวัดหักเพื่อน -15, ดึงคะแนนเพื่อน, หรือสลับตำแหน่ง!</li>
+          <li><strong>ช่องดวลไว 🚨 Emergency Duel:</strong> ทุกคนในห้องแข่งกันตอบคำถามเดียวกัน ใครตอบถูกเร็วที่สุดรับ <strong>+30</strong> คนถูกคนอื่น <strong>+10</strong> คนผิด <strong>-5</strong></li>
+          <li><strong>🔥 Fever Time (5 นาทีสุดท้าย):</strong> คะแนน <strong>+</strong> และ <strong>-</strong> ทุกช่องคูณ 2 เท่า! ผู้ที่มีคะแนนสูงสุดเมื่อหมดเวลาคือผู้ชนะ</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/audio.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
